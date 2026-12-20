@@ -1,0 +1,1 @@
+"""MacVoice core package."""

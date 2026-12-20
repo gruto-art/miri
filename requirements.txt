@@ -1,0 +1,22 @@
+# Miri — core requirements (macOS only). Optional extras: see requirements-optional section below
+# or install with:  pip install -e ".[local-stt,voice-id,cloud-stt]"
+pyobjc-core>=10.3
+pyobjc-framework-Cocoa>=10.3
+pyobjc-framework-Quartz>=10.3
+pyobjc-framework-ApplicationServices>=10.3
+starlette>=0.37
+uvicorn>=0.29
+pydantic>=2.6
+openai>=1.30
+httpx>=0.27
+numpy>=1.26
+sounddevice>=0.4.6
+pillow>=10.0
+rich>=13.0
+certifi>=2024.2.2
+
+# ---- optional (scripts/install.sh asks before installing each group) ----
+# local speech, Apple silicon:   mlx-whisper>=0.4  huggingface_hub>=0.23
+# local speech, any Mac:         faster-whisper>=1.0
+# voice ID (only you):           sherpa-onnx>=1.10  scipy>=1.11
+# cloud speech (Gemini):         google-genai>=1.0

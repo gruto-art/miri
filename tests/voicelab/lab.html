@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מעבדת קול · מירי</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e9ecf2; --dim:#8b93a3; --acc:#4da3ff; --rec:#ff4d5e; --ok:#3ecf8e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"SF Pro Text","Arial Hebrew",sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; gap:14px; align-items:center; padding:14px 22px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; font-weight:600; }
+  .grow { flex:1; }
+  select, input, button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+  button { cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  .bar { height:6px; background:var(--line); border-radius:3px; width:220px; overflow:hidden; }
+  .bar > div { height:100%; background:var(--ok); width:0; transition:width .3s; }
+  .count { color:var(--dim); font-size:13px; font-variant-numeric:tabular-nums; }
+  main { display:grid; grid-template-columns: 1fr 300px; min-height:calc(100vh - 62px); }
+  .stage { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; gap:26px; }
+  .meta { color:var(--dim); font-size:14px; display:flex; gap:10px; align-items:center; }
+  .tag { background:#232836; border-radius:999px; padding:3px 10px; }
+  .sentence { font-size:42px; line-height:1.35; text-align:center; max-width:900px; font-weight:600; min-height:2.7em; display:flex; align-items:center; }
+  .sentence[dir=ltr] { direction:ltr; }
+  .recbtn { width:120px; height:120px; border-radius:50%; border:4px solid var(--line); background:#20242e; display:grid; place-items:center; transition:.15s; }
+  .recbtn .dot { width:46px; height:46px; border-radius:50%; background:var(--rec); transition:.15s; }
+  .recbtn.on { border-color:var(--rec); box-shadow:0 0 0 10px rgba(255,77,94,.15); }
+  .recbtn.on .dot { border-radius:9px; width:40px; height:40px; }
+  .level { width:320px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .level > div { height:100%; width:0; background:var(--acc); transition:width .05s; }
+  .status { height:22px; color:var(--dim); font-size:15px; }
+  .status.ok { color:var(--ok); } .status.err { color:var(--rec); }
+  .row { display:flex; gap:10px; align-items:center; }
+  .keys { color:var(--dim); font-size:13px; text-align:center; line-height:1.8; }
+  kbd { background:#232836; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-size:12px; }
+  aside { border-right:1px solid var(--line); padding:14px; overflow-y:auto; max-height:calc(100vh - 62px); }
+  aside h3 { font-size:13px; color:var(--dim); margin:14px 0 6px; font-weight:500; }
+  .grid { display:flex; flex-wrap:wrap; gap:4px; }
+  .cell { width:24px; height:24px; border-radius:5px; background:#232836; font-size:9px; display:grid; place-items:center; color:var(--dim); cursor:pointer; border:1px solid transparent; }
+  .cell.done { background:rgba(62,207,142,.25); color:var(--ok); }
+  .cell.cur { border-color:var(--acc); color:var(--text); }
+  .free { display:flex; gap:6px; margin-top:18px; }
+  .free input { flex:1; min-width:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>מעבדת קול · מירי</h1>
+  <label class="row">מצב הקלטה:
+    <select id="cond"></select>
+  </label>
+  <label class="row">קטגוריה:
+    <select id="cat"><option value="">הכל</option></select>
+  </label>
+  <div class="grow"></div>
+  <span class="count" id="count"></span>
+  <div class="bar"><div id="prog"></div></div>
+</header>
+<main>
+  <section class="stage">
+    <div class="meta"><span class="tag" id="ctag"></span><span id="sid"></span><span id="already"></span></div>
+    <div class="sentence" id="text"></div>
+    <button class="recbtn" id="rec" title="רווח"><div class="dot"></div></button>
+    <div class="level"><div id="lvl"></div></div>
+    <div class="status" id="status">לחץ על רווח, תגיד את המשפט, ולחץ שוב על רווח</div>
+    <div class="row">
+      <button id="prev">→ הקודם</button>
+      <button id="play">▶ השמע</button>
+      <button id="del">מחק הקלטה</button>
+      <button id="next">הבא ←</button>
+    </div>
+    <div class="keys">
+      <kbd>רווח</kbd> הקלט / עצור &nbsp;·&nbsp; <kbd>←</kbd> הבא &nbsp;·&nbsp; <kbd>→</kbd> הקודם &nbsp;·&nbsp; <kbd>P</kbd> השמע &nbsp;·&nbsp; <kbd>N</kbd> הבא שעוד לא הוקלט<br>
+      תדבר טבעי, כמו שאתה מדבר אל מירי. מותר לגמגם, להוסיף "מירי" בהתחלה או לשנות קצת את הניסוח.
+    </div>
+  </section>
+  <aside>
+    <div id="cats"></div>
+    <div class="free">
+      <input id="freeText" placeholder="משפט משלך…">
+      <button id="freeAdd">הוסף</button>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let S = [], R = {}, CONDS = {}, idx = 0, view = [];
+let stream = null, media = null, chunks = [], recording = false, analyser = null, raf = 0, t0 = 0;
+
+async function load(keepId) {
+  const st = await (await fetch('/api/state')).json();
+  S = st.sentences; R = st.recordings; CONDS = st.conds;
+  if (!$('cond').options.length) {
+    for (const [k, v] of Object.entries(CONDS)) $('cond').add(new Option(v, k));
+    $('cond').value = localStorage.cond || 'near';
+  }
+  const cats = [...new Set(S.map(s => s.cat))];
+  const cur = $('cat').value;
+  $('cat').length = 1; cats.forEach(c => $('cat').add(new Option(c, c))); $('cat').value = cur;
+  filter(keepId);
+}
+const key = (s) => `${s.id}_${$('cond').value}`;
+const done = (s) => !!R[key(s)];
+
+function filter(keepId) {
+  const c = $('cat').value;
+  view = S.filter(s => !c || s.cat === c);
+  let i = keepId ? view.findIndex(s => s.id === keepId) : -1;
+  if (i < 0) i = view.findIndex(s => !done(s));
+  idx = Math.max(0, i);
+  render();
+}
+
+function render() {
+  const s = view[idx]; if (!s) return;
+  $('text').textContent = s.text;
+  $('text').dir = /^[\x00-\x7f]+$/.test(s.text) ? 'ltr' : 'rtl';
+  $('ctag').textContent = s.cat; $('sid').textContent = s.id;
+  const r = R[key(s)];
+  $('already').textContent = r ? `✓ הוקלט (${r.seconds} ש׳)` : '';
+  $('play').disabled = $('del').disabled = !r;
+  const n = S.filter(done).length;
+  $('count').textContent = `${n} / ${S.length} הוקלטו (${CONDS[$('cond').value]})`;
+  $('prog').style.width = (100 * n / S.length) + '%';
+  // side map
+  const box = $('cats'); box.innerHTML = '';
+  for (const c of [...new Set(S.map(x => x.cat))]) {
+    const h = document.createElement('h3'); const items = S.filter(x => x.cat === c);
+    h.textContent = `${c} · ${items.filter(done).length}/${items.length}`; box.append(h);
+    const g = document.createElement('div'); g.className = 'grid';
+    for (const x of items) {
+      const d = document.createElement('div');
+      d.className = 'cell' + (done(x) ? ' done' : '') + (x.id === s.id ? ' cur' : '');
+      d.textContent = x.id.split('-')[1]; d.title = x.text;
+      d.onclick = () => { $('cat').value = ''; filter(x.id); };
+      g.append(d);
+    }
+    box.append(g);
+  }
+}
+
+function status(msg, cls = '') { $('status').textContent = msg; $('status').className = 'status ' + cls; }
+
+async function startRec() {
+  if (recording) return;
+  try {
+    // raw mic, like Miri hears it: no browser echo-cancel / noise-suppress / auto-gain
+    stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (e) { return status('אין גישה למיקרופון: ' + e.message, 'err'); }
+  const ac = new AudioContext(); const src = ac.createMediaStreamSource(stream);
+  analyser = ac.createAnalyser(); analyser.fftSize = 512; src.connect(analyser);
+  const buf = new Float32Array(analyser.fftSize);
+  const tick = () => { analyser.getFloatTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v));
+    $('lvl').style.width = Math.min(100, m * 140) + '%'; raf = requestAnimationFrame(tick); };
+  tick();
+  chunks = []; media = new MediaRecorder(stream);
+  media.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  media.onstop = () => { cancelAnimationFrame(raf); $('lvl').style.width = 0; ac.close(); finish(); };
+  media.start(); recording = true; t0 = Date.now();
+  $('rec').classList.add('on'); status('מקליט… (רווח לעצירה)');
+}
+function stopRec() { if (recording) { recording = false; $('rec').classList.remove('on'); media.stop(); } }
+
+async function finish() {
+  const s = view[idx];
+  if (Date.now() - t0 < 500) return status('קצר מדי, נסה שוב', 'err');
+  status('שומר…');
+  try {
+    const raw = await new Blob(chunks).arrayBuffer();
+    const dec = await new AudioContext().decodeAudioData(raw);
+    const off = new OfflineAudioContext(1, Math.ceil(dec.duration * 16000), 16000);
+    const b = off.createBufferSource(); b.buffer = dec; b.connect(off.destination); b.start();
+    const pcm = (await off.startRendering()).getChannelData(0);
+    const res = await (await fetch(`/api/save?id=${encodeURIComponent(s.id)}&cond=${$('cond').value}`,
+      { method: 'POST', body: wav(pcm), headers: { 'Content-Type': 'audio/wav' } })).json();
+    if (!res.ok) throw new Error(res.error || 'שגיאה');
+    R[key(s)] = res.rec;
+    status(`נשמר ✓ ${res.rec.seconds} ש׳ · ${(res.rec.bytes / 1024).toFixed(1)} KB`, 'ok');
+    setTimeout(() => { if (!recording && view[idx] === s) { nextMissing(); } }, 450);
+  } catch (e) { status('שמירה נכשלה: ' + e.message, 'err'); }
+}
+
+function wav(f32) {
+  const n = f32.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, f32[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  return b;
+}
+
+function go(d) { idx = Math.min(view.length - 1, Math.max(0, idx + d)); render(); status(''); }
+function nextMissing() {
+  for (let k = 1; k <= view.length; k++) { const j = (idx + k) % view.length; if (!done(view[j])) { idx = j; render(); return status(''); } }
+  render(); status('כל המשפטים בקטגוריה הזאת הוקלטו 🎉', 'ok');
+}
+function play() { const r = R[key(view[idx])]; if (r) new Audio('/audio/' + r.file + '?t=' + Date.now()).play(); }
+async function del() {
+  const s = view[idx]; if (!R[key(s)]) return;
+  await fetch('/api/delete?key=' + key(s), { method: 'POST' }); delete R[key(s)]; render(); status('נמחק');
+}
+
+$('rec').onclick = () => recording ? stopRec() : startRec();
+$('next').onclick = () => go(1); $('prev').onclick = () => go(-1);
+$('play').onclick = play; $('del').onclick = del;
+$('cat').onchange = () => filter();
+$('cond').onchange = () => { localStorage.cond = $('cond').value; filter(); };
+$('freeAdd').onclick = async () => {
+  const text = $('freeText').value.trim(); if (!text) return;
+  const r = await (await fetch('/api/free', { method: 'POST', body: JSON.stringify({ text }) })).json();
+  $('freeText').value = ''; $('cat').value = ''; await load(r.id);
+};
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) recording ? stopRec() : startRec(); }
+  else if (recording) return;
+  else if (e.key === 'ArrowLeft') go(1);
+  else if (e.key === 'ArrowRight') go(-1);
+  else if (e.code === 'KeyP') play();
+  else if (e.code === 'KeyN') nextMissing();
+});
+load();
+</script>
+</body>

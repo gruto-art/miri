@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>מירי — ברוכים הבאים</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+<style>
+  :root { --bg:#0b0c12; --card:#12141d; --card2:#181b27; --line:#252a3a; --text:#eceef5; --muted:#8a91a5; --accent:#a78bfa; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Hebrew","SF Pro Text",sans-serif; color:var(--text);
+    background: radial-gradient(900px 500px at 90% -10%, #1c1533 0%, transparent 60%), var(--bg); }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom: 8px; }
+  .logo { font-size: 30px; }
+  h1 { margin:0; font-size: 26px; }
+  .sub { color: var(--muted); margin: 0 0 26px; }
+  kbd { background: var(--card2); border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:0 6px; font-size:12px; }
+  section { background: var(--card); border:1px solid var(--line); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; }
+  section h2 { margin: 0 0 4px; font-size: 17px; }
+  section > p.note { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  ul.feat { margin: 6px 0 0; padding-inline-start: 20px; }
+  ul.feat li { margin: 3px 0; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: start; padding: 8px 10px; border-top: 1px solid #1c2030; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; border-top: 0; }
+  td.out { color: #fde68a; }
+  .perm { display:grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid #1c2030; }
+  .perm:first-of-type { border-top: 0; }
+  .perm .dot { width: 22px; height: 22px; border-radius: 50%; display:grid; place-items:center; font-size: 13px; font-weight: 700; }
+  .perm .dot.ok { background:#0f2e22; color: var(--ok); border:1px solid #166b4e; }
+  .perm .dot.no { background:#2e1414; color: var(--bad); border:1px solid #7f1d1d; }
+  .perm .dot.info { background:#1b2236; color:#60a5fa; border:1px solid #1e3a8a; }
+  .perm .t { font-weight: 600; }
+  .perm small { display:block; color: var(--muted); font-size: 12.5px; }
+  .perm small.fix { color: #cfd3e1; }
+  .btn { background: var(--card2); border:1px solid var(--line); border-radius: 10px; padding: 7px 14px; cursor:pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), #f472b6); border:0; color:#140b26; font-weight:700; padding: 10px 22px; font-size: 16px; }
+  .done-row { display:flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  a { color: var(--accent); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0; background:#1f2a24; border:1px solid #166b4e; color:#bbf7d0; padding: 8px 18px; border-radius: 99px; transition: .25s; pointer-events:none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo">✦</div><h1>ברוכים הבאים למירי</h1></header>
+  <p class="sub">עוזרת קולית שעובדת בכל המק — בעברית ובאנגלית. כמה דקות של הגדרה, ואפשר להתחיל: <kbd>⌥</kbd> <kbd>⌥</kbd> או ״היי מירי״.</p>
+
+  <section>
+    <h2>מה מירי עושה</h2>
+    <ul class="feat">
+      <li>פותחת אפליקציות, קבצים ואתרים, ועובדת על המסך — לוחצת, מקלידה, גוללת, ומציירת לך עליו כדי להראות.</li>
+      <li>חושבת דרך סוכן שכבר יש לך: Claude Code, Codex, Grok, Antigravity, Gemini או OpenCode — עם בחירת מודל ומאמץ.</li>
+      <li>לומדת ממך: מראים לה פעם אחת, והיא זוכרת. מכירה את המחשב שלך במפה דו-לשונית.</li>
+      <li>בטוחה: <kbd>Esc</kbd> פעמיים עוצר הכל, תופסים את העכבר — היא מחכה, ולפני תשלום, שליחה או מחיקה היא תמיד שואלת. שדות סיסמה סגורים בפניה.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>פרטיות — מה נשאר ומה יוצא</h2>
+    <p class="note">מירי רצה על המחשב שלך. אין שרת של מירי, אין חשבון ואין מעקב.</p>
+    <table>
+      <tr><th>מה נשאר במחשב</th><th>מה יוצא — לחברה של הסוכן שבחרת</th></tr>
+      <tr><td>הקול שלך, כשהתמלול מקומי (Whisper)</td><td class="out">צילומי מסך — רק בזמן שהיא עובדת על המסך</td></tr>
+      <tr><td>״היי מירי״ — תמיד מקומי</td><td class="out">מה שביקשת, ומה שהסוכן קורא כדי לענות</td></tr>
+      <tr><td>זיכרון, הגדרות, שגרות, יומן פעולות, מפת המחשב (‎~/.miri)</td><td class="out">ההקלטה עצמה — רק אם בחרת תמלול בענן (Gemini)</td></tr>
+      <tr><td>טביעת הקול שלך</td><td class="out">בדיקת עדכונים: בקשה אחת ל-GitHub, בלי שום פרט עליך</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>הרשאות</h2>
+    <p class="note">macOS שואל פעם אחת לכל הרשאה. לוחצים ״לאפשר״ — והמצב מתעדכן לבד.</p>
+    <div id="perms"><div class="muted">בודקת…</div></div>
+  </section>
+
+  <section>
+    <h2>הסוכן שחושב</h2>
+    <p class="note">מירי לא מביאה מודל משלה — היא עובדת עם הסוכן שכבר מותקן ומחובר אצלך. בוחרים אותו, את המודל ואת רמת המאמץ <a href="/" id="settingsLink">בהגדרות</a>.</p>
+    <div class="muted">אין אף אחד? הכי פשוט: <code>npm install -g @anthropic-ai/claude-code</code> ואז <code>claude</code> בטרמינל כדי להתחבר.</div>
+  </section>
+
+  <section>
+    <div class="done-row">
+      <div><b id="sumLine">…</b><div class="muted">אפשר לסיים גם אם משהו חסר — ולחזור לכאן מהתפריט ✦.</div></div>
+      <button class="btn primary" id="doneBtn">סיימתי</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = "__MIRI_TOKEN__";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const api = (path, body) => fetch(path, {
+  method: body === undefined ? "GET" : "POST",
+  headers: { "Content-Type": "application/json", "X-Miri-Token": TOKEN },
+  body: body === undefined ? undefined : JSON.stringify(body),
+}).then((r) => r.json());
+let toastT;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1800); }
+
+function render(st) {
+  const items = (st && st.items) || [];
+  $("perms").innerHTML = items.map((it) => {
+    const cls = it.info ? "info" : (it.ok ? "ok" : "no");
+    const mark = it.info ? "i" : (it.ok ? "✓" : "!");
+    const detail = it.detail_he ? ` · ${esc(it.detail_he)}` : "";
+    const action = (!it.ok && !it.info) || it.id === "automation"
+      ? `<button class="btn" data-id="${esc(it.id)}">${it.id === "automation" ? "לפתוח" : (it.id === "agent" || it.id === "speech" ? "איך?" : "לאפשר")}</button>` : "";
+    return `<div class="perm"><div class="dot ${cls}">${mark}</div>
+      <div><div class="t">${esc(it.title_he)}<span class="muted">${detail}</span></div>
+      <small>${esc(it.why_he)}</small>${!it.ok && !it.info ? `<small class="fix">${esc(it.fix_he)}</small>` : ""}</div>
+      <div>${action}</div></div>`;
+  }).join("") || `<div class="muted">לא הצלחתי לבדוק את ההרשאות.</div>`;
+  const missing = items.filter((i) => !i.ok && !i.info).length;
+  $("sumLine").textContent = st && st.all_ok ? "הכל מוכן ✓" : `חסרות ${missing} הרשאות`;
+}
+
+async function refresh() {
+  try { render(await api("/api/onboarding")); } catch (e) { /* server restarting — try again soon */ }
+}
+
+$("perms").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  const id = b.dataset.id;
+  if (id === "speech") { location.href = "/"; return; }
+  try {
+    const r = await api("/api/onboarding/request", { id });
+    toast(r.opened ? "נפתחו הגדרות המערכת — מדליקים שם את מירי" : "אשרו בחלון של macOS");
+  } catch (err) { toast("לא הצלחתי לבקש"); }
+  setTimeout(refresh, 800);
+});
+
+$("doneBtn").addEventListener("click", async () => {
+  try {
+    await api("/api/settings", { onboarded: true });
+    toast("מוכנה! ⌥⌥ או ״היי מירי״");
+    setTimeout(() => { location.href = "/"; }, 1200);
+  } catch (e) { toast("לא הצלחתי לשמור"); }
+});
+
+$("settingsLink").href = "/" + (location.search || "");
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

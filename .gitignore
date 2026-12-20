@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.tmp/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+*.log
+.DS_Store
+tests/voicelab/recordings/
+*.dmg

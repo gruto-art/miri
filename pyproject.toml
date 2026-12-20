@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "miri"
+version = "0.3.0"
+description = "Miri (מירי) — a Hebrew/English voice assistant that works your whole Mac through the agent you already use"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Miri contributors" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Operating System :: MacOS",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Natural Language :: Hebrew",
+]
+dependencies = [
+  "pyobjc-core>=10.3",
+  "pyobjc-framework-Cocoa>=10.3",
+  "pyobjc-framework-Quartz>=10.3",
+  "pyobjc-framework-ApplicationServices>=10.3",
+  "starlette>=0.37",
+  "uvicorn>=0.29",
+  "pydantic>=2.6",
+  "openai>=1.30",
+  "httpx>=0.27",
+  "numpy>=1.26",
+  "sounddevice>=0.4.6",
+  "pillow>=10.0",
+  "rich>=13.0",
+  "certifi>=2024.2.2",
+]
+
+[project.optional-dependencies]
+# Whisper on the Apple GPU (Apple silicon only)
+local-stt = ["mlx-whisper>=0.4; platform_machine == 'arm64'", "huggingface_hub>=0.23", "faster-whisper>=1.0"]
+# Whisper on the CPU (Intel Macs, or as a fallback)
+cpu-stt = ["faster-whisper>=1.0"]
+# "Only you" voice ID
+voice-id = ["sherpa-onnx>=1.10", "scipy>=1.11"]
+# Cloud transcription with your own Gemini key
+cloud-stt = ["google-genai>=1.0"]
+all = ["miri[local-stt,voice-id,cloud-stt]"]
+
+[tool.setuptools]
+py-modules = ["config", "server", "cli", "miri_app"]
+packages = ["core", "tools"]
