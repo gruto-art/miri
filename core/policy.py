@@ -45,7 +45,7 @@ BLOCKED_CMD_PATTERNS: list[tuple[str, str]] = [
     (r"\bsocketfilterfw\b.*--setglobalstate\s+off\b", "כיבוי חומת האש"),
     (r"\bpfctl\s+(-[a-zA-Z]*\s+)*-d\b", "כיבוי חומת האש"),
     (r"\bdefaults\s+write\b.*\b(alf|firewall)\b.*\bglobalstate\s+(-int\s+)?0\b", "כיבוי חומת האש"),
-    (r"\bdscl\b.*\b-(delete|passwd)\b", "שינוי משתמשים/סיסמאות"),
+    (r"\bdscl\b.*\s-(delete|passwd|create|append)\b", "שינוי משתמשים/סיסמאות"),
 ]
 
 HIGH_CMD_PATTERNS: list[tuple[str, str]] = [

@@ -105,15 +105,15 @@ def update(changes: dict[str, Any]) -> list[str]:
     if isinstance(ci, str) and ci.strip()[:2000] != settings.custom_instructions:
         settings.custom_instructions = ci.strip()[:2000]
         changed.append("custom_instructions")
-    if isinstance(changes.get("tts_rate"), (int, float)):
+    if isinstance(changes.get("tts_rate"), (int, float)) and not isinstance(changes.get("tts_rate"), bool):
         settings.tts_rate = max(120, min(320, int(changes["tts_rate"])))
         changed.append("tts_rate")
     cp = changes.get("category_policy")
     if isinstance(cp, dict):
-        for cat, val in cp.items():
-            if cat in CATEGORIES and val in POLICY_VALUES:
-                settings.category_policy[cat] = val
-        changed.append("category_policy")
+        valid = {c: v for c, v in cp.items() if c in CATEGORIES and v in POLICY_VALUES}
+        settings.category_policy.update(valid)
+        if valid:
+            changed.append("category_policy")
     if changed:
         save()
     return changed
