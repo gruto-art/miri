@@ -34,7 +34,7 @@
 
 **מהקוד (מומלץ כרגע):**
 ```bash
-git clone <repo-url> miri && cd miri
+git clone https://github.com/gruto-art/miri.git miri && cd miri
 ./scripts/install.sh          # בודק את המחשב, יוצר ‎~/.miri-venv, מתקין, שואל על כל תוספת, ומפעיל
 ./scripts/install.sh --dry-run   # רק להראות מה ייעשה
 ```
@@ -100,7 +100,7 @@ python3 tests/probe.py           # בדיקות
 ./scripts/build_app.sh           # dist/Miri.app (חתימה אד-הוק; MIRI_SIGN="<identity>" לחתימה שלך)
 ./scripts/dmg.sh                 # dist/Miri-<version>.dmg
 ```
-עדכונים: מגדירים `update_repo` ("owner/name") בהגדרות או `MIRI_UPDATE_REPO`, ומעלים ל-GitHub Release קובץ ‎.dmg.
+עדכונים: ברירת המחדל היא `gruto-art/miri` (אפשר לשנות ב־`update_repo` או `MIRI_UPDATE_REPO`). מעלים ל-GitHub Release קובץ ‎.dmg.
 מירי רק מורידה אותו ל-Downloads — ההתקנה תמיד בידיים שלך.
 
 ## רישיון
@@ -138,7 +138,7 @@ she has no model, server or account of her own.
 Needs macOS 13+, Python 3.11+, and one agent installed and signed in.
 
 ```bash
-git clone <repo-url> miri && cd miri
+git clone https://github.com/gruto-art/miri.git miri && cd miri
 ./scripts/install.sh            # checks the Mac, makes ~/.miri-venv, installs, asks about each extra, starts Miri
 ./scripts/install.sh --dry-run  # show what it would do
 ```

@@ -112,7 +112,7 @@ class Settings:
     talk_key: str = "alt+alt"
     # Look for new versions on GitHub releases (update_repo = "owner/name"; empty = off)
     updates_enabled: bool = True
-    update_repo: str = field(default_factory=lambda: os.getenv("MIRI_UPDATE_REPO", ""))
+    update_repo: str = field(default_factory=lambda: os.getenv("MIRI_UPDATE_REPO", "gruto-art/miri"))
     # First-run setup (permissions, agent, speech model) finished
     onboarded: bool = False
     # Language of Miri's own screens: he | en | auto
