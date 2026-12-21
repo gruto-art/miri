@@ -596,7 +596,7 @@ class WakeWordListener:
     def _loop(self) -> None:
         sr = VoiceEngine.SAMPLE_RATE
         # listen at 48 kHz when the mic can: the top of the sound tells a voice in the room from one out of a speaker
-        raw_sr = replay.RAW_RATE if replay.enabled() else sr
+        raw_sr = sr  # back to 16 kHz as before (48 kHz capture is off until checked against other apps' recording)
         try:
             sd.check_input_settings(samplerate=raw_sr, channels=1, dtype="float32")
         except Exception:
@@ -643,6 +643,16 @@ class WakeWordListener:
         except TypeError:  # older callers take only the text
             self.on_command(text)
 
+    def _measure_only(self, who: dict[str, Any] | None, text: str) -> None:
+        """Log the sound numbers of an utterance that is ignored anyway (to tune the speaker test)."""
+        if getattr(settings, "replay_calibrated", False):
+            return
+        raw, rate = getattr(self, "_raw", (None, VoiceEngine.SAMPLE_RATE))
+        try:
+            replay.check(raw, rate, who, "[לא לביצוע] " + text)
+        except Exception:
+            pass
+
     def _live_voice(self, who: dict[str, Any] | None, text: str) -> bool:
         """False when the sound came out of a speaker (Zoom, phone, video) or a call is on and it isn't surely him."""
         raw, rate = getattr(self, "_raw", (None, VoiceEngine.SAMPLE_RATE))
@@ -670,6 +680,7 @@ class WakeWordListener:
             who = vbox.get("res")
             if who and who.get("verdict") == "not_me":
                 print(f"[voice] ignored a voice that isn't the user's (score {who.get('score')}): {text[:60]}", flush=True)
+                self._measure_only(who, text)
                 return
             if not self._live_voice(who, text):
                 return
@@ -687,11 +698,15 @@ class WakeWordListener:
             return
         m = WAKE_RE.match(text)
         if not m and not awaiting:
+            if not getattr(settings, "replay_calibrated", False):
+                vt.join(timeout=2)
+                self._measure_only(vbox.get("res"), text)  # while tuning: measure every voice, not only "היי מירי"
             return
         vt.join(timeout=2)
         who = vbox.get("res")
         if who and who.get("verdict") == "not_me":
             print(f"[voice] ignored a voice that isn't the user's (score {who.get('score')}): {text[:60]}")
+            self._measure_only(who, text)
             return  # the TV, someone else in the room, Miri herself — not him
         if not self._live_voice(who, text):
             return
