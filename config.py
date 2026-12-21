@@ -106,6 +106,9 @@ class Settings:
     full_access: bool = False
     # Let Miri work on the screen. Off = no screenshots ever leave the Mac; screen requests are refused politely.
     desktop_enabled: bool = True
+    # ignore voices that come out of a speaker (Zoom, phone on speaker, video, recordings)
+    replay_guard: bool = True
+    replay_calibrated: bool = False   # the sound test blocks only once tuned on this Mac (it measures until then)
     # Speech to text: local (Whisper on this Mac) | gemini (Google, paid key) | off (typing only)
     stt_mode: str = field(default_factory=lambda: os.getenv("MIRI_STT", "gemini" if os.getenv("MIRI_LIVE_STT", "1") == "1" else "local"))
     # Global hold-to-talk / tap shortcut description shown in the menu ("alt+alt" = double tap Option)

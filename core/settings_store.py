@@ -14,7 +14,7 @@ PERSISTED = (
     "tts_voice", "tts_rate", "wake_word_enabled", "whisper_model", "default_browser",
     "category_policy", "auto_listen_replies", "eyes_enabled",
     "skydive", "action_speed", "custom_instructions", "live_stt",
-    "harness", "harness_models", "harness_efforts", "full_access", "desktop_enabled", "stt_mode",
+    "harness", "harness_models", "harness_efforts", "full_access", "desktop_enabled", "replay_guard", "replay_calibrated", "stt_mode",
     "talk_key", "updates_enabled", "update_repo", "onboarded", "ui_language", "live_model",
 )
 HARNESSES = ("claude", "codex", "grok", "agy", "gemini", "opencode")
@@ -66,7 +66,7 @@ def update(changes: dict[str, Any]) -> list[str]:
             if k.endswith("_model") and k != "whisper_model" and v.strip() not in settings.available_models:
                 settings.available_models.append(v.strip())
     for k in ("wake_word_enabled", "auto_listen_replies", "eyes_enabled", "skydive", "live_stt",
-              "full_access", "desktop_enabled", "updates_enabled", "onboarded"):
+              "full_access", "desktop_enabled", "replay_guard", "replay_calibrated", "updates_enabled", "onboarded"):
         if isinstance(changes.get(k), bool) and changes[k] != getattr(settings, k):
             setattr(settings, k, changes[k])
             changed.append(k)

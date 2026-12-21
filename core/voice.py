@@ -12,9 +12,16 @@ from typing import Any
 
 import numpy as np
 import sounddevice as sd
+try:
+    from scipy.signal import resample_poly
+except Exception:  # scipy is optional: 48k → 16k by averaging threes (fine for speech recognition)
+    def resample_poly(x, up, down):  # type: ignore[no-redef]
+        k = down // up
+        x = np.asarray(x, dtype=np.float32)[: len(x) // k * k]
+        return x.reshape(-1, k).mean(axis=1)
 
 from config import BASE_DIR, settings
-from core import live_stt, speaker, tts_eleven
+from core import live_stt, replay, speaker, tts_eleven
 
 BASE_PROMPT = "מירי, פקודות למחשב בעברית ואנגלית: תפתחי, תסגרי, תחפשי, תלחצי, תשלחי, כן, לא, אשרי, בטלי, עצרי, כרום, ספארי, ווטסאפ."
 
@@ -588,7 +595,13 @@ class WakeWordListener:
 
     def _loop(self) -> None:
         sr = VoiceEngine.SAMPLE_RATE
-        block = int(sr * 0.1)
+        # listen at 48 kHz when the mic can: the top of the sound tells a voice in the room from one out of a speaker
+        raw_sr = replay.RAW_RATE if replay.enabled() else sr
+        try:
+            sd.check_input_settings(samplerate=raw_sr, channels=1, dtype="float32")
+        except Exception:
+            raw_sr = sr
+        block = int(raw_sr * 0.1)
         threshold = 0.015
         try:
             fast_model = self._whisper()
@@ -596,7 +609,7 @@ class WakeWordListener:
             return
         while not self._stop.is_set():
             try:
-                with sd.InputStream(samplerate=sr, channels=1, dtype="float32", blocksize=block) as stream:
+                with sd.InputStream(samplerate=raw_sr, channels=1, dtype="float32", blocksize=block) as stream:
                     chunks: list[np.ndarray] = []
                     speaking = False
                     silence = 0.0
@@ -614,9 +627,12 @@ class WakeWordListener:
                             chunks.append(data.copy())
                             silence += 0.1
                             if silence >= 0.9 or len(chunks) > 80:
-                                audio = np.concatenate(chunks).flatten()
+                                raw = np.concatenate(chunks).flatten()
                                 chunks, speaking, silence = [], False, 0.0
-                                if len(audio) / sr >= 0.35:
+                                if len(raw) / raw_sr >= 0.35:
+                                    audio = raw if raw_sr == sr else \
+                                        resample_poly(raw, sr, raw_sr).astype(np.float32)
+                                    self._raw = (raw, raw_sr)
                                     self._handle(audio, fast_model)
             except Exception:
                 time.sleep(2)
@@ -626,6 +642,17 @@ class WakeWordListener:
             self.on_command(text, who)
         except TypeError:  # older callers take only the text
             self.on_command(text)
+
+    def _live_voice(self, who: dict[str, Any] | None, text: str) -> bool:
+        """False when the sound came out of a speaker (Zoom, phone, video) or a call is on and it isn't surely him."""
+        raw, rate = getattr(self, "_raw", (None, VoiceEngine.SAMPLE_RATE))
+        try:
+            ok, why = replay.check(raw, rate, who, text)
+        except Exception:
+            return True
+        if not ok:
+            print(f"[voice] ignored: {why}: {text[:60]}", flush=True)
+        return ok
 
     def _handle(self, audio: np.ndarray, fast_model: Any) -> None:
         awaiting = self.is_awaiting_reply()
@@ -643,6 +670,8 @@ class WakeWordListener:
             who = vbox.get("res")
             if who and who.get("verdict") == "not_me":
                 print(f"[voice] ignored a voice that isn't the user's (score {who.get('score')}): {text[:60]}", flush=True)
+                return
+            if not self._live_voice(who, text):
                 return
             m = WAKE_RE.match(text)
             if m:
@@ -664,6 +693,8 @@ class WakeWordListener:
         if who and who.get("verdict") == "not_me":
             print(f"[voice] ignored a voice that isn't the user's (score {who.get('score')}): {text[:60]}")
             return  # the TV, someone else in the room, Miri herself — not him
+        if not self._live_voice(who, text):
+            return
         if awaiting and not m:
             # A yes/no/correction while Miri is waiting needs no wake word; re-transcribe accurately.
             accurate = speaker.apply_corrections(self.engine._transcribe_array(audio).get("text") or text)
