@@ -897,12 +897,19 @@ STOP_RE = re.compile(
 CANCEL_RE = re.compile(_LEAD + r"(?:(?:תבטלי|בטלי|תמחקי|מחקי)\s+(?:את\s+)?(?:ה)?הקלטה|(?:עזבי|לא משנה)" + _P + r"(?:אל תשמרי|תבטלי)?)" + rf"{_P}$")
 
 
+# said loosely, in a short sentence: "תסתכלי מה אני עושה, הנה אני מראה לך, תלמדי."
+START_LOOSE_RE = re.compile(
+    r"(?:^|[\s,.])(?:תלמדי|למדי)(?:\s+ממני)?" + _P + "$"
+    r"|(?:תסתכלי|תראי|תצפי|הסתכלי)\s+(?:על\s+)?מה\s+(?:שאני|אני)\s+עושה"
+    r"|(?:הנה\s+)?אני\s+(?:אראה|מראה)\s+לך\s+(?:איך|מה)")
+
+
 def parse_phrase(text: str, recording: bool) -> tuple[str, str] | None:
     """('start'|'stop'|'cancel'|'already', name) or None. Stop/cancel only count while recording."""
     t = (text or "").strip()
     if not t or len(t) > 120:
         return None
-    if START_RE.match(t):
+    if START_RE.match(t) or (len(t.split()) <= 12 and START_LOOSE_RE.search(t)):
         return ("already" if recording else "start", "")
     if recording:
         m = STOP_RE.match(t)

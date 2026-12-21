@@ -623,7 +623,7 @@ class MiriAgent:
         self._abort.clear()
         self._task_trust = False
         self._speaker = speaker
-        self._worker = threading.Thread(target=self._run_task, args=(clean, include_screen), daemon=True)
+        self._worker = threading.Thread(target=self._run_task_and_rest, args=(clean, include_screen), daemon=True)
         self._worker.start()
         return {"ok": True, "state": "thinking"}
 
@@ -765,7 +765,8 @@ class MiriAgent:
             return False
         last = self.conversation[-1]["content"] if self.conversation else ""
         ended = getattr(self, "_last_finish_t", 0.0)
-        if last.strip().endswith("?") and time.time() - ended < 120:
+        asked = "?" in last or re.search(r"(^|\s)(איזו|איזה|איזה|מה|מי|איפה|לאן|כמה|תגיד|תרצה)(\s|$)", last)
+        if asked and time.time() - ended < 120:
             return False  # it's the answer to her question ("דנה")
         return True
 
@@ -801,6 +802,18 @@ class MiriAgent:
         self._emit("task_finished", summary=spoken, success=success, task=self.task)
         if spoken:
             self.voice.speak(spoken)
+
+    def _run_task_and_rest(self, text: str, include_screen: bool) -> None:
+        """Run the request; whatever he said meanwhile that no step read becomes the next request, never lost."""
+        for _ in range(3):
+            self._run_task(text, include_screen)
+            rest: list[str] = []
+            while not self._interjections.empty():
+                rest.append(self._interjections.get_nowait())
+            rest = [r for r in rest if not r.startswith("[")]  # partial-speech notes belong to the task that ended
+            if not rest or self._abort.is_set():
+                return
+            text, include_screen = " ".join(rest), False
 
     def _run_task(self, text: str, include_screen: bool) -> None:
         self._new_task(text)

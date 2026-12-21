@@ -41,7 +41,9 @@ if TYPE_CHECKING:
 
 QUESTION_RE = re.compile(r"(\?|תגיד|תגידי|תגיד לי|מה יצא|מה התוצאה|כמה|מה כתוב|מה רואים|איזה|האם|tell me|what|how much|how many)", re.I)
 # requests the regular agent's own tools answer better than the screen does (system info, files, notes, memory…)
-NOT_SCREEN_RE = re.compile(r"(דיסק|מקום פנוי|זיכרון פנוי|\bRAM\b|מעבד|תזכורת|תזכירי|תזכיר לי|פתק|ביומן|אירוע|פגישה|תזכרי|זכרי ש|קובץ|קבצים|תיקייה הכי|תמצאי|חפשי לי קובץ|מזג אוויר|חדשות|שער|טרמינל|פקודה|שגרה|טיימר|disk space|reminder|note|calendar|weather|file)", re.I)
+FAILED_MSG_RE = re.compile(r"(לא הצלחתי|לא מצליח|לא הצליח|לא מגיב|נתקעתי|לא עבד|לא עובד|תקוע)")
+ON_SCREEN_RE = re.compile(r"(תדביקי|הדביקי|תקלידי|הקלידי|תלחצי|לחצי)")
+NOT_SCREEN_RE = re.compile(r"(דיסק|מקום פנוי|זיכרון פנוי|\bRAM\b|מעבד|תזכורת|תזכירי|תזכיר לי|פתק|ביומן|אירוע|פגישה|תזכרי|זכרי ש|קובץ|קבצים|תיקייה|תיקיה|תיקיות|תיקיית|בהורדות|במסמכים|בשולחן העבודה|תמצאי|חפשי לי קובץ|folder|מזג אוויר|חדשות|שער|טרמינל|פקודה|שגרה|טיימר|disk space|reminder|note|calendar|weather|file)", re.I)
 PICTURE_WIDTH = 1280          # wide enough to hit small buttons, small enough to read fast
 MOST_PICTURES = 30            # a request that needs more pictures than this has lost its way
 SESSION_TOKENS = 40_000       # past this the session starts afresh (every turn re-reads the whole history)
@@ -83,6 +85,9 @@ Accuracy rules:
 - If a command didn't change the screen, don't send it again the same way: try something else once, then done with a short question. Never repeat the same thing a third time.
 - If the User line is only a word or two with no clear request (his sentence was cut off) and it isn't an answer to your last question, do nothing: write only "done לא שמעתי עד הסוף, תגיד שוב?"
 - done messages are always in Hebrew, even when what you saw was in English.
+- You are a woman: speak about yourself in the feminine ("לא הצלחתי", "אני מנסה", never "לא מצליח").
+- Finding a file or folder on the Mac (by name, in Downloads, Documents…): never use Finder's search box — write agent (it has fast file search), also for follow-ups that refine such a search.
+- Typed text that doesn't appear in the next picture means no field had focus: click the field itself first. A Finder or app search box in a narrow window shows only a magnifier icon — click it, or widen the window. Don't type the same thing again blind.
 - X,Y are pixels in the latest picture. Aim at the middle of the thing. Never click what isn't visible yet.
 - done only after you can see it worked (or in the same reply when no check is needed). If it didn't work, try another way; after two failures of the same thing, say so in done.
 - This Mac's interface is in Hebrew: menus are 'קובץ', 'עריכה', 'תצוגה', 'חלון'. Calculator modes: cmd+1 basic, cmd+2 scientific, cmd+3 programmer.
@@ -617,7 +622,10 @@ class LiveEngine:
     @staticmethod
     def wants(text: str) -> bool:
         """Is this a request for the screen (rather than for the regular agent's tools)?"""
-        return not NOT_SCREEN_RE.search(text or "")
+        t = text or ""
+        if ON_SCREEN_RE.search(t):
+            return True  # "תכתבי בטרמינל cd ותדביקי" is typing into a window, not a job for the background agent
+        return not NOT_SCREEN_RE.search(t)
 
     def _target(self) -> tuple[str, str, str]:
         """(harness, model, effort) the live engine runs on. Claude keeps its old settings when none were chosen."""
@@ -853,8 +861,15 @@ class LiveEngine:
                     # he asked something, and the answer can only be on the screen the actions just produced
                     since.append("The user asked a question. Look at this picture and write done with the answer, in Hebrew.")
                     finished = None
+                if finished is not None and not a._interjections.empty():
+                    # he said more while this reply was running: don't finish over his words — look again with them
+                    while not a._interjections.empty():
+                        since.append("User (while you worked): " + a._interjections.get_nowait())
+                    since.append("The user said that while you worked. Handle it now; if it needs nothing, write done.")
+                    finished = None
                 if finished is not None and not broken:
-                    a._finish_task(_clean(finished.get("message", "")), True)
+                    msg = _clean(finished.get("message", ""))
+                    a._finish_task(msg, not FAILED_MSG_RE.search(msg))  # "לא הצלחתי…" is a failure, not a success
                     result = "done"
                     return "done"
                 if a._abort.is_set():

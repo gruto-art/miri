@@ -657,7 +657,9 @@ def agy_stream_command(model: str, effort: str) -> list[str]:
 
 AGENT_NOTE = ("\n\n---\nאתה עובד בשביל מירי, עוזרת קולית במק של המשתמש. ענה בעברית, קצר ופשוט (משפט עד שלושה), בלי מונחים טכניים "
               "ובלי קוד אלא אם ביקש. התשובה מוצגת לו כטקסט קצר. אל תשלח הודעות, אל תשלם, אל תמחק קבצים ואל תעשה שום דבר "
-              "שאי אפשר לבטל — אם זה מה שצריך, אמור במשפט אחד מה צריך לעשות ושמירי תבקש ממנו אישור.")
+              "שאי אפשר לבטל — אם זה מה שצריך, אמור במשפט אחד מה צריך לעשות ושמירי תבקש ממנו אישור. "
+              "בחיפוש קובץ או תיקייה (mdfind, Glob): שם בעברית עשוי להיות שמור באותיות לועזיות (מצגת מעבר → matzeget-maavar), "
+              "ומילים שנשמעו בתמלול עשויות להיות משובשות — חפש גם חלקי מילים ותעתיק, ותן את הנתיב המלא של מה שמצאת.")
 AGENT_NOTE_SAFE = (" אין לך הרשאה לשנות קבצים או להריץ פקודות שמשנות משהו. אם המשימה צריכה את זה, אל תנסה לעקוף — "
                    "אמור במשפט אחד: \"כדי לעשות את זה צריך להפעיל גישה מלאה לסוכן בהגדרות של מירי.\"")
 
@@ -672,6 +674,7 @@ def agent_command(hid: str, model: str, effort: str, prompt: str, full_access: b
                "--no-session-persistence", "--permission-mode", "bypassPermissions" if full_access else "default"]
         if not full_access:
             cmd += ["--disallowedTools", "Bash(rm *)", "Write", "Edit", "NotebookEdit"]
+            cmd += ["--allowedTools", "Bash(mdfind:*)", "Bash(ls:*)", "Bash(mdls:*)", "Glob", "Grep", "Read"]  # finding files is read-only
         if model:
             cmd += ["--model", model]
         if effort:
