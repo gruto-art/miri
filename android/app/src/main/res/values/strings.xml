@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">מירי</string>
+    <string name="terminal">טרמינל</string>
+    <string name="a11y_description">מירי קוראת את המסך ומפעילה את הטלפון בשבילך לפי בקשה קולית. פעולות רגישות (שליחה, תשלום, מחיקה, התקנה, שיחה) תמיד דורשות את אישורך.</string>
+</resources>

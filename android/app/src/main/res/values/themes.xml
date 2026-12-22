@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="miri_purple">#7B3FE4</color>
+    <style name="MiriTheme" parent="android:Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">@color/miri_purple</item>
+        <item name="android:colorAccent">@color/miri_purple</item>
+    </style>
+</resources>
