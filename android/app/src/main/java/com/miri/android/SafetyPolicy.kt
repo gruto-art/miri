@@ -125,7 +125,7 @@ object SafetyPolicy {
 
     private val storageRoots = Regex(
         "^(/|/\\*|/sdcard/?|/sdcard/\\*|/storage/?|/storage/\\*|/storage/emulated(/0)?/?|/storage/emulated(/0)?/\\*|" +
-            "/data/?|/data/\\*|/system/?|/system/\\*|/vendor/?|~/?|\\*|\\.|\\.\\./?|\\$HOME/?|/mnt/?|/mnt/sdcard/?)$"
+            "/data/?|/data/\\*|/system/?|/system/\\*|/vendor/?|~/?|\\*|\\.|\\.\\./?|\\\$HOME/?|/mnt/?|/mnt/sdcard/?)$"
     )
 
     /** Classify a full shell command line (pipes, ;, &&, || are split and the worst part wins). */
