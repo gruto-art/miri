@@ -46,9 +46,14 @@ object SafetyPolicy {
         val l = label.trim()
         if (l.isEmpty()) return allow()
         riskyEnglish.find(l)?.let { return confirm("לחיצה על \"${short(l)}\"") }
-        for (w in riskyHebrew) if (l.contains(w)) return confirm("לחיצה על \"${short(l)}\"")
+        val folded = foldFinals(l)
+        for (w in riskyHebrew) if (folded.contains(foldFinals(w))) return confirm("לחיצה על \"${short(l)}\"")
         return allow()
     }
+
+    /** Hebrew final letters -> regular forms, so the stem "הזמן" matches "הזמנה". */
+    internal fun foldFinals(s: String): String =
+        s.replace('ך', 'כ').replace('ם', 'מ').replace('ן', 'נ').replace('ף', 'פ').replace('ץ', 'צ')
 
     // ---------------------------------------------------------------- typing
 
